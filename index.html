@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login with Remember Me</title>
+</head>
+
+<body onbeforeunload="sessionStorage.clear()">
+
+    <h2>Login Page</h2>
+    <form id="loginForm" novalidate>
+        <div>
+            <label for="username">Username:</label>
+            <input type="text" id="username" required />
+        </div>
+        <div>
+            <label for="password">Password:</label>
+            <input type="password" id="password" required />
+        </div>
+        <div>
+            <input type="checkbox" id="rememberMe" />
+            <label for="rememberMe">Remember Me</label>
+        </div>
+        <button type="submit">Login</button>
+    </form>
+
+    <p id="welcomeMessage"></p>
+
+    <script>
+        var form = document.getElementById('loginForm');
+        var usernameField = document.getElementById('username');
+        var passwordField = document.getElementById('password');
+        var rememberMeCheckbox = document.getElementById('rememberMe');
+        var welcomeMessage = document.getElementById('welcomeMessage');
+
+        // Restore username from storage on page load
+        (function () {
+            var savedUsername = localStorage.getItem('savedUsername') || sessionStorage.getItem('savedUsername');
+            if (savedUsername) {
+                usernameField.value = savedUsername;
+                welcomeMessage.textContent = 'Welcome back, ' + savedUsername + '!';
+            }
+        })();
+
+        form.onsubmit = function (event) {
+            event.preventDefault(); // Prevent actual form submission
+
+            var username = usernameField.value.trim();
+            var password = passwordField.value.trim();
+
+            if (!username || !password) {
+                welcomeMessage.textContent = 'Please enter username and password.';
+                return false;
+            }
+
+            if (rememberMeCheckbox.checked) {
+                localStorage.setItem('savedUsername', username);
+                sessionStorage.removeItem('savedUsername');
+            } else {
+                sessionStorage.setItem('savedUsername', username);
+                localStorage.removeItem('savedUsername');
+            }
+
+            welcomeMessage.textContent = 'Welcome, ' + username + '!';
+            return false;
+        };
+    </script>
+
+</body>
+
+</html>
